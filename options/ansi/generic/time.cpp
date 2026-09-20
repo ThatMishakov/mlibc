@@ -639,14 +639,14 @@ int clock_nanosleep(clockid_t clockid, int flags, const struct timespec *req, st
 			return 0;
 		else if (secs == req->tv_sec && nanos >= req->tv_nsec)
 			return 0;
-
-		relativeTime.tv_sec = req->tv_sec - secs;
-		relativeTime.tv_nsec = req->tv_nsec - nanos;
-		if (relativeTime.tv_nsec < 0) {
-			relativeTime.tv_sec -= 1;
-			relativeTime.tv_nsec += 1000000000;
+		else {
+			relativeTime.tv_sec = req->tv_sec - secs;
+			relativeTime.tv_nsec = req->tv_nsec - nanos;
+			if (relativeTime.tv_nsec < 0) {
+				relativeTime.tv_sec -= 1;
+				relativeTime.tv_nsec += 1'000'000'000;
+			}
 		}
-	}
 
 	if (int e = mlibc::sysdep_or_enosys<Sleep>(clockid, &relativeTime.tv_sec, &relativeTime.tv_nsec); e) {
 		if (e == EINTR && rem && !(flags & TIMER_ABSTIME))
