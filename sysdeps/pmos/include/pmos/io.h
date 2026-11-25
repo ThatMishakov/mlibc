@@ -247,4 +247,26 @@ inline uint64_t mmio_readd(uint64_t *ptr)
 #define pci_mmio_writel mmio_writel
 #endif
 
+inline void dma_wmb()
+{
+    #ifdef __aarch64__
+    asm volatile("dmb ishst" ::: "memory");
+    #elif defined(__riscv)
+    asm volatile("fence r, rw" ::: "memory");
+    #elif defined(__loongarch__)
+    asm volatile("dbar 0" ::: "memory");
+    #endif
+}
+
+inline void dma_rmb()
+{
+    #ifdef __aarch64__
+    asm volatile("dmb ishld" ::: "memory");
+    #elif defined(__riscv)
+    asm volatile("fence r, rw" ::: "memory");
+    #elif defined(__loongarch__)
+    asm volatile("dbar 0" ::: "memory");
+    #endif
+}
+
 #endif
