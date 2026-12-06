@@ -38,18 +38,8 @@ constinit SysdepsAllocator sysdepsAllocator;
 
 namespace mlibc {
 
-int Sysdeps<TcbSet>::operator()(void *ptr) {
-    #if defined(__x86_64__) || defined(__i386__)
-    auto tcb_ptr = ptr;
-    #elif defined(__m68k__)
-    auto tcb_ptr = reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(ptr) + sizeof(Tcb) + 0x7000);
-    #elif defined(__aarch64__)
-    auto tcb_ptr = reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(ptr) + sizeof(Tcb) - 0x10);
-    #else
-    auto tcb_ptr = reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(ptr) + sizeof(Tcb));
-    #endif
-
-    auto result = pmos_set_tcb(tcb_ptr);
+int Sysdeps<TpSet>::operator()(void *ptr) {
+    auto result = pmos_set_tcb(ptr);
     return kernel_to_errno(result);
 }
 

@@ -22,7 +22,7 @@ int Sysdeps<PrepareStack>::operator()(
     void **stack,
     void *entry,
     void *arg,
-    void *tcb,
+    void *tp,
     size_t *stack_size,
     size_t *guard_size,
     void **stack_base
@@ -47,7 +47,7 @@ int Sysdeps<PrepareStack>::operator()(
 	void **stack_it = (void **)*stack;
 
     *--stack_it = nullptr; // Alignment
-	*--stack_it = tcb;
+	*--stack_it = tp;
 	*--stack_it = arg;
 	*--stack_it = entry;
 
@@ -56,8 +56,7 @@ int Sysdeps<PrepareStack>::operator()(
 	return 0;
 }
 
-int Sysdeps<Clone>::operator()(void *tcb, pid_t *pid_out, void *stack) {
-    (void)tcb;
+int Sysdeps<Clone>::operator()(void *, pid_t *pid_out, void *stack) {
     auto r = syscall_new_task(PROCESS_RIGHT_SELF);
     if (r.result != SUCCESS)
         return kernel_to_errno(r.result);
@@ -94,14 +93,15 @@ int Sysdeps<Clone>::operator()(void *tcb, pid_t *pid_out, void *stack) {
 
 } // namespace mlibc
 
-extern "C" void __mlibc_thread_trampoline(void *(*fn)(void *), void *user_arg, Tcb *tcb) {
+extern "C" void __mlibc_thread_trampoline(void *(*fn)(void *), void *user_arg, void *tp) {
     auto set_result = set_namespace(mlibc::pmos::__process_task_group, NAMESPACE_RIGHTS);
     if (set_result.result != SUCCESS)
         __ensure(!"Failed to set task group namespace for new thread");
 
-    if (mlibc::sysdep<TcbSet>(tcb))
-		__ensure(!"failed to set tcb for new thread");
+    if (mlibc::sysdep<TpSet>(tp))
+		__ensure(!"failed to set thread pointer for new thread");
 
+    auto *tcb = mlibc::tp_to_tcb(tp);
     while (__atomic_load_n(&tcb->tid, __ATOMIC_RELAXED) == 0)
 		mlibc::sysdep<FutexWait>(&tcb->tid, 0, nullptr);
 

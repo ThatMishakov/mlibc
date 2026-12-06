@@ -16,7 +16,7 @@ struct PmosSysdepTags :
 	LibcLog,
 	Isatty,
 	Write,
-	TcbSet,
+	TpSet,
 	AnonAllocate,
 	AnonFree,
 	Seek,

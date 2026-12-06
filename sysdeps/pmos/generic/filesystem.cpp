@@ -540,8 +540,11 @@ int Sysdeps<VmMap>::operator()(void *hint, size_t size, int prot, int flags, int
     return 0;
 }
 
-int Sysdeps<Sleep>::operator()(time_t *secs, long *nanos)
+int Sysdeps<Sleep>::operator()(clockid_t clockid, time_t *secs, long *nanos)
 {
+    if (clockid != CLOCK_REALTIME && clockid != CLOCK_MONOTONIC)
+        return EINVAL;
+
     constexpr uint32_t nanosecs_in_second = 1'000'000'000;
 
     uint64_t time = *nanos + static_cast<uint64_t>((*secs)*nanosecs_in_second);

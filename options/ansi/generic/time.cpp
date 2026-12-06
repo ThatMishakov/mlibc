@@ -647,6 +647,7 @@ int clock_nanosleep(clockid_t clockid, int flags, const struct timespec *req, st
 				relativeTime.tv_nsec += 1'000'000'000;
 			}
 		}
+	}
 
 	if (int e = mlibc::sysdep_or_enosys<Sleep>(clockid, &relativeTime.tv_sec, &relativeTime.tv_nsec); e) {
 		if (e == EINTR && rem && !(flags & TIMER_ABSTIME))
