@@ -2,6 +2,7 @@ sysdep_supported_options = {
     'posix': true,
 	'glibc': true,
     'bsd': true,
+	'rtld_dso_atomics': true,
 }
 
 if not no_headers
