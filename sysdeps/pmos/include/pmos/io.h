@@ -59,13 +59,17 @@ inline uint32_t pci_mmio_readl(uint32_t *ptr)
     return data;
 }
 
+inline void pci_mmio_writeb(uint8_t *ptr, uint8_t data)
+{
+    asm volatile("movb %b0, %1" :: "a"(data), "m"(*ptr) : "memory");
+}
 inline void pci_mmio_writew(uint16_t *ptr, uint16_t data)
 {
-    asm volatile("movw %w0, %1" :: "a"(data), "o"(*ptr) : "memory");
+    asm volatile("movw %w0, %1" :: "a"(data), "m"(*ptr) : "memory");
 }
 inline void pci_mmio_writel(uint32_t *ptr, uint32_t data)
 {
-    asm volatile("movl %k0, %1" :: "a"(data), "o"(*ptr) : "memory");
+    asm volatile("movl %k0, %1" :: "a"(data), "m"(*ptr) : "memory");
 }
 #endif
 
@@ -145,6 +149,7 @@ inline void mmio_writed(uint64_t *ptr, uint64_t data)
     asm volatile("sd %0, %1" :: "r"(data), "o"(*ptr));
 }
 
+#define pci_mmio_writeb mmio_writeb
 #define pci_mmio_readl mmio_readl
 #define pci_mmio_writew mmio_writeh
 #define pci_mmio_writel mmio_writel
@@ -197,6 +202,7 @@ inline uint64_t mmio_readd(uint64_t *ptr)
 }
 
 #define pci_mmio_readl mmio_readl
+#define pci_mmio_writeb mmio_writeb
 #define pci_mmio_writew mmio_writeh
 #define pci_mmio_writel mmio_writel
 #elif defined(__aarch64__)
@@ -243,6 +249,7 @@ inline uint64_t mmio_readd(uint64_t *ptr)
 }
 
 #define pci_mmio_readl mmio_readl
+#define pci_mmio_writeb mmio_writeb
 #define pci_mmio_writew mmio_writeh
 #define pci_mmio_writel mmio_writel
 #elif defined(__m68k__)
@@ -293,6 +300,7 @@ inline void mmio_writed(uint64_t *ptr, uint64_t data)
     mmio_writel(&ptr32[1], data & 0xFFFFFFFF);
 }
 
+#define pci_mmio_writeb mmio_writeb
 inline uint32_t pci_mmio_readl(uint32_t *ptr) { return __builtin_bswap32(mmio_readl(ptr)); }
 inline void pci_mmio_writew(uint16_t *ptr, uint16_t data) { mmio_writeh(ptr, __builtin_bswap16(data)); }
 inline void pci_mmio_writel(uint32_t *ptr, uint32_t data) { mmio_writel(ptr, __builtin_bswap32(data)); }
