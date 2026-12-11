@@ -47,8 +47,15 @@ extern "C" {
 typedef struct mem_request_ret_t {
     result_t result; ///< The result of the operation
     union {
+    #if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ && __SIZEOF_POINTER__ == 4
+        struct {
+            uint32_t _virt_addr_pad;
+            void *virt_addr;
+        };
+    #else
         void *virt_addr; ///< Address of the new region. Does not hold a meningful value if the result
                         ///< was not successfull.
+    #endif
         uint64_t virt_addr_intptr; /// to access as 64 bit int
     };
 } mem_request_ret_t;
