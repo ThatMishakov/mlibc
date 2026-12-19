@@ -250,6 +250,22 @@ typedef struct IPC_Request_Resource_Reply {
     uint64_t resource_length;
 } IPC_Request_Resource_Reply;
 
+#define IPC_PCI_Get_Capability_NUM 0x17
+typedef struct IPC_PCI_Get_Capability {
+    uint32_t type;
+    uint16_t flags;
+    uint16_t cap_id;
+    uint32_t index;
+} IPC_PCI_Get_Capability;
+
+#define IPC_PCI_Get_Capability_Reply_NUM 0x18
+typedef struct IPC_PCI_Get_Capability_Reply {
+    uint32_t type;
+    uint16_t flags;
+    uint16_t offset;
+    int32_t result;
+} IPC_PCI_Get_Capability_Reply;
+
 #define IPC_Kernel_Interrupt_NUM 0x20
 typedef struct IPC_Kernel_Interrupt {
     uint32_t type;
