@@ -618,6 +618,37 @@ int get_fd_rights(int fd, pmos_right_t *op_right, pmos_right_t *io_right, unsign
 
 #define PMOS_SET_TIMER_RELATIVE (1 << 0)
 
+#define PLATFORM_TYPE_ACPI 0x01
+#define PLATFORM_TYPE_FDT 0x02
+#define PLATFORM_TYPE_M68K_BOOT_INFO 0x03
+
+// The indexes are undocumented =P
+#define PLATFORM_INDEX_DESCRIPTION 0
+
+struct pmos_platform_acpi {
+    uint64_t rsdp;
+};
+
+struct pmos_platform_fdt {
+    uint64_t offset;
+    uint64_t size;
+};
+
+struct pmos_platform_m68k_bootinfo {
+    uint64_t offset;
+    uint64_t size;
+};
+
+/// @brief Gets the platform resource of the given type and index, and writes it to the buffer.
+///
+/// @param platform_right Right to the platform. Must be in the caller's NAMESPACE_RIGHT
+/// @param type Type of the resource. The types are defined by the platform.
+/// @param index Index of the resource. The meaning of the index is defined by the platform
+/// @param buffer Buffer where the resource data should be written. Must be large enough to hold the resource data.
+/// @param buffer_size Size of the buffer. The data is accessed up to this size.
+/// @return Result of the operation. On success, the buffer contains the resource data. On error, the buffer is unchanged.
+result_t get_platform_resource(pmos_right_t platform_right, uint32_t type, uint32_t index, void *buffer, size_t buffer_size);
+
 #endif
 
 #if defined(__cplusplus)

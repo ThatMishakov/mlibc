@@ -112,5 +112,6 @@
 #define SYSCALL_GET_TASK_GROUP_RIGHT        71
 #define SYSCALL_TERMINATE_PROCESS           72
 #define SYSCALL_SELECT_MESSAGE              73
+#define SYSCALL_GET_PLATFORM_RESOURCE       74
 
 #endif

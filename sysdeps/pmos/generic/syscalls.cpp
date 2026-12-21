@@ -705,4 +705,13 @@ result_t terminate_process(uint64_t task_group_id, uint32_t return_code)
     #endif
 }
 
+result_t get_platform_resource(pmos_right_t platform_right, uint32_t type, uint32_t index, void *buffer, size_t buffer_size)
+{
+    #ifdef __32BITSYSCALL
+    return syscall32_6(SYSCALL_GET_PLATFORM_RESOURCE, (uint32_t)platform_right, platform_right >> 32, type, index, (unsigned)buffer, buffer_size).result;
+    #else
+    return syscall5(SYSCALL_GET_PLATFORM_RESOURCE, platform_right, type, index, reinterpret_cast<uintptr_t>(buffer), buffer_size).result;
+    #endif
+}
+
 } // extern "C"
