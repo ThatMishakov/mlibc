@@ -232,6 +232,7 @@ enum {
     IPC_DEVICE_TYPE_UNKNOWN = 0,
     IPC_DEVICE_TYPE_PCI = 1,
     IPC_DEVICE_TYPE_ACPI = 2,
+    IPC_DEVICE_TYPE_VIRTIO = 3,
 };
 
 #define IPC_Get_Device_Type_Reply_NUM 0x016
